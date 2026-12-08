@@ -1,6 +1,22 @@
-# Projeto 1 - Task Manager
+# Task Manager
 
-Projeto simples de gerenciamento de tarefas para a disciplina de Computacao em Nuvem.
+Projeto de gerenciamento de tarefas para a disciplina de Computação em Nuvem.
+
+## Projeto 3 — imagens do front-end e da API
+
+Na raiz do repositório, com o Docker instalado, construa as duas imagens:
+
+```sh
+docker build -f app/Dockerfile.frontend -t task-manager-frontend:local ./app
+docker build -f app/Dockerfile.api -t task-manager-api:local ./app
+```
+
+O front-end usa NGINX para servir o HTML, o CSS e o JavaScript de `app/public` na porta 80.
+A API executa o Express na porta 3000. A rota `/health` permite verificar a API sozinha.
+As operações em `/tasks` precisam de uma conexão com o MySQL, configurada pelas variáveis
+`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` e `DB_NAME`.
+
+## Projeto 1 — ambiente original com Vagrant
 
 A aplicacao usa tres maquinas virtuais com Vagrant:
 
