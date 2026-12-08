@@ -16,6 +16,38 @@ A API executa o Express na porta 3000. A rota `/health` permite verificar a API 
 As operações em `/tasks` precisam de uma conexão com o MySQL, configurada pelas variáveis
 `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` e `DB_NAME`.
 
+## Front-end no Minikube
+
+O Deployment mantém três pods com a mesma imagem. Quando o NGINX de um pod
+consegue servir `/index.html`, o pod fica pronto para receber tráfego do Service
+`frontend`. Os dois recursos estão em `k8s/frontend.yaml`.
+
+Na raiz do projeto, com o Minikube e o VirtualBox instalados:
+
+```sh
+minikube start --driver=virtualbox --no-vtx-check
+cd app
+minikube image build -f Dockerfile.frontend -t task-manager-frontend:local .
+cd ..
+minikube kubectl -- apply -f k8s/frontend.yaml
+minikube kubectl -- rollout status deployment/frontend
+minikube kubectl -- get deployment frontend
+```
+
+Nesta máquina Windows, o hipervisor já está ativo. A opção `--no-vtx-check`
+permite que o VirtualBox inicie a VM mesmo quando a verificação inicial do Minikube falha.
+
+Com `3/3` na coluna `READY`, abra um acesso temporário à interface:
+
+```sh
+minikube kubectl -- port-forward service/frontend 8080:80
+```
+
+Abra `http://localhost:8080` e mantenha o comando rodando enquanto usa a página.
+Nesta etapa, o HTML, o CSS e o JavaScript já são servidos. A tela exibe um erro ao
+buscar as tarefas porque a rota `/tasks` será ligada à API em uma etapa posterior.
+Use `Ctrl+C` para encerrar o acesso temporário.
+
 ## Projeto 1 — ambiente original com Vagrant
 
 A aplicacao usa tres maquinas virtuais com Vagrant:
