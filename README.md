@@ -82,6 +82,34 @@ Service com esse usuário, execute no PowerShell:
 
 Em um banco novo, o resultado é `0`.
 
+## API no Minikube
+
+O Service `api` atende na porta `3000`. O pod do Express encontra o banco pelo
+Service `mysql` e usa a senha de `task_user` guardada no Secret `mysql-auth`.
+O Kubernetes verifica a rota `/db-health` antes de encaminhar tráfego para o pod.
+
+Com o MySQL pronto, execute na raiz do projeto:
+
+```sh
+cd app
+minikube image build -f Dockerfile.api -t task-manager-api:local .
+cd ..
+minikube kubectl -- apply -f k8s/api.yaml
+minikube kubectl -- rollout status deployment/api
+minikube kubectl -- port-forward service/api 3000:3000
+```
+
+Mantenha esse terminal aberto. Em outro PowerShell, confira a conexão, crie uma
+tarefa e verifique se o mesmo `id` aparece na lista:
+
+```powershell
+Invoke-RestMethod http://localhost:3000/db-health
+Invoke-RestMethod http://localhost:3000/tasks -Method Post -ContentType 'application/json' -Body '{"title":"Apresentar o projeto"}'
+Invoke-RestMethod http://localhost:3000/tasks
+```
+
+Use `Ctrl+C` no primeiro terminal para encerrar o acesso temporário.
+
 ## Projeto 1 — ambiente original com Vagrant
 
 A aplicacao usa tres maquinas virtuais com Vagrant:
