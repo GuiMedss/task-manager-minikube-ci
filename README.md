@@ -25,7 +25,7 @@ consegue servir `/index.html`, o pod fica pronto para receber tráfego do Servic
 Na raiz do projeto, com o Minikube e o VirtualBox instalados:
 
 ```sh
-minikube start --driver=virtualbox --no-vtx-check
+minikube start --driver=virtualbox --no-vtx-check --cpus=4 --nat-nic-type=Am79C973 --host-only-nic-type=Am79C973
 cd app
 minikube image build -f Dockerfile.frontend -t task-manager-frontend:local .
 cd ..
@@ -36,6 +36,7 @@ minikube kubectl -- get deployment frontend
 
 Nesta máquina Windows, o hipervisor já está ativo. A opção `--no-vtx-check`
 permite que o VirtualBox inicie a VM mesmo quando a verificação inicial do Minikube falha.
+Os parâmetros das placas de rede reproduzem a configuração usada nesta máquina.
 
 Com `3/3` na coluna `READY`, abra um acesso temporário à interface:
 
@@ -47,6 +48,39 @@ Abra `http://localhost:8080` e mantenha o comando rodando enquanto usa a página
 Nesta etapa, o HTML, o CSS e o JavaScript já são servidos. A tela exibe um erro ao
 buscar as tarefas porque a rota `/tasks` será ligada à API em uma etapa posterior.
 Use `Ctrl+C` para encerrar o acesso temporário.
+
+## MySQL no Minikube
+
+O Service `mysql` permite que a API encontre o banco pelo nome, na porta `3306`.
+Um único pod executa o MySQL. Os dados ficam no volume `mysql-data`, que pode ser
+reutilizado quando o pod é substituído.
+O Kubernetes considera o banco pronto quando o usuário da aplicação consegue consultar a tabela `tasks`.
+
+Com o cluster iniciado, execute estes comandos uma vez no PowerShell, na raiz do
+projeto. O Secret guarda as senhas geradas localmente, e o ConfigMap disponibiliza
+o arquivo SQL do Projeto 1 para o pod.
+
+```powershell
+minikube kubectl -- create secret generic mysql-auth --from-literal="MYSQL_PASSWORD=$([guid]::NewGuid().ToString('N'))" --from-literal="MYSQL_ROOT_PASSWORD=$([guid]::NewGuid().ToString('N'))"
+minikube kubectl -- create configmap mysql-init --from-file=db/init.sql
+```
+
+Aplique o manifesto e aguarde o banco ficar pronto:
+
+```sh
+minikube kubectl -- apply -f k8s/mysql.yaml
+minikube kubectl -- rollout status deployment/mysql
+```
+
+Na primeira inicialização com o volume vazio, o MySQL cria o usuário `task_user`
+e executa `db/init.sql` para criar a tabela `tasks`. Para testar a conexão pelo
+Service com esse usuário, execute no PowerShell:
+
+```powershell
+'SELECT COUNT(*) AS total FROM tasks;' | minikube kubectl -- exec -i deployment/mysql -- sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -h mysql -u task_user task_manager'
+```
+
+Em um banco novo, o resultado é `0`.
 
 ## Projeto 1 — ambiente original com Vagrant
 
