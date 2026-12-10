@@ -45,8 +45,8 @@ minikube kubectl -- port-forward service/frontend 8080:80
 ```
 
 Abra `http://localhost:8080` e mantenha o comando rodando enquanto usa a página.
-Nesta etapa, o HTML, o CSS e o JavaScript já são servidos. A tela exibe um erro ao
-buscar as tarefas porque a rota `/tasks` será ligada à API em uma etapa posterior.
+Esse acesso direto serve os arquivos da interface. Para carregar e salvar tarefas
+pelo navegador, acesse o projeto pelo Ingress após configurar a API e o banco.
 Use `Ctrl+C` para encerrar o acesso temporário.
 
 ## MySQL no Minikube
@@ -109,6 +109,25 @@ Invoke-RestMethod http://localhost:3000/tasks
 ```
 
 Use `Ctrl+C` no primeiro terminal para encerrar o acesso temporário.
+
+## Acesso pelo Ingress NGINX
+
+Com o front-end, a API e o MySQL prontos, execute na raiz do projeto:
+
+```sh
+minikube addons enable ingress
+minikube kubectl -- apply -f k8s/ingress.yaml
+minikube ip
+```
+
+No navegador, abra `http://<IP do Minikube>/` usando o IP exibido pelo último comando.
+O NGINX distribui as requisições da interface entre os três pods do front-end.
+O caminho `/tasks` e seus subcaminhos, como `/tasks/1`, seguem para a API na
+porta `3000`. A API lê e grava as tarefas no MySQL.
+
+Para demonstrar, espere o indicador **Online**, adicione uma tarefa e recarregue
+a página. A tarefa deve continuar na lista. Clique em **Concluir** para mostrar
+uma atualização pelo mesmo endereço.
 
 ## Projeto 1 — ambiente original com Vagrant
 
