@@ -1,10 +1,19 @@
+# Imagem da API do Task Manager
+# Base leve com Node 22 sobre Alpine Linux
 FROM node:22-alpine
 
+# Pasta de trabalho dentro do container
 WORKDIR /app
+# Copia primeiro so os arquivos de dependencias para aproveitar o cache das camadas
 COPY package.json package-lock.json ./
+# Instala apenas as dependencias de producao (sem Playwright etc.)
 RUN npm ci --omit=dev
 
+# Copia o codigo-fonte da API
 COPY src/ ./src/
+# Roda o processo com o usuario "node", sem privilegios de root
 USER node
+# Documenta a porta usada pela API
 EXPOSE 3000
+# Comando que inicia o servidor
 CMD ["node", "src/server.js"]

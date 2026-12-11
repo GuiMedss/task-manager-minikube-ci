@@ -1,3 +1,7 @@
+# Arquivos que nao entram no contexto de build das imagens Docker
+# Dependencias locais (sao instaladas dentro da imagem)
 node_modules
+# Variaveis de ambiente locais, que podem ter senhas
 .env
+# Arquivos de log
 *.log

@@ -1,12 +1,16 @@
+# Ingress: porta de entrada unica do Task Manager no Minikube
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  # Nome do Ingress
   name: task-manager
 spec:
+  # Usa o controlador Ingress NGINX (addon do Minikube)
   ingressClassName: nginx
   rules:
     - http:
         paths:
+          # Requisicoes para /tasks vao para a API
           - path: /tasks
             pathType: Prefix
             backend:
@@ -14,6 +18,7 @@ spec:
                 name: api
                 port:
                   number: 3000
+          # Todo o resto (a tela) vai para o front-end
           - path: /
             pathType: Prefix
             backend:
