@@ -3,3 +3,7 @@ node_modules/
 .env
 npm-debug.log*
 *.log
+
+# Saidas geradas pelo Playwright
+test-results/
+playwright-report/
