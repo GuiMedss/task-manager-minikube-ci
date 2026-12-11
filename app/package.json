@@ -5,11 +5,17 @@
   "description": "Base inicial de dependencias para o Projeto 1.",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test:integration": "node --test \"tests/integration/*.test.js\"",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "dotenv": "^10.0.0",
     "express": "^4.19.2",
     "mysql2": "^2.3.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
   }
 }

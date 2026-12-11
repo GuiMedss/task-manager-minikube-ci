@@ -1,0 +1,136 @@
+# Workflow que roda automaticamente os 12 testes do Task Manager:
+# 7 unitarios, 3 de integracao e 2 de ponta a ponta (E2E).
+name: Testes
+
+# Quando o workflow deve rodar
+on:
+  # A cada push na branch main (inclusive depois do merge de um PR)
+  push:
+    branches: [main]
+  # A cada pull request aberto ou atualizado contra a main
+  pull_request:
+    branches: [main]
+
+jobs:
+  # Um unico job faz tudo, do download do codigo ate o E2E
+  testes:
+    # Maquina Linux fornecida pelo GitHub
+    runs-on: ubuntu-latest
+
+    # Valores usados pela API e pelos testes para achar o banco
+    env:
+      # O MySQL do servico fica exposto no proprio runner
+      DB_HOST: 127.0.0.1
+      # Porta padrao do MySQL
+      DB_PORT: 3306
+      # Usuario criado pelo container do MySQL
+      DB_USER: task_user
+      # Senha desse usuario (banco descartavel, apenas para teste)
+      DB_PASSWORD: task_password
+      # Nome do banco usado pela aplicacao
+      DB_NAME: task_manager
+      # Porta onde a API vai rodar
+      APP_PORT: 3000
+
+    # Servicos que sobem junto com o job
+    services:
+      # Banco MySQL de teste
+      mysql:
+        # Mesma versao pedida para o projeto
+        image: mysql:8.4
+        # Variaveis que criam o banco e o usuario na inicializacao
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: task_manager
+          MYSQL_USER: task_user
+          MYSQL_PASSWORD: task_password
+        # Libera a porta 3306 do container no runner
+        ports:
+          - 3306:3306
+        # Faz o GitHub esperar o MySQL responder antes de seguir
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    # Todos os comandos "run" sao executados dentro da pasta app/
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      # 1. Baixa o codigo do repositorio
+      - name: Baixar o codigo
+        uses: actions/checkout@v4
+
+      # 2. Instala o Node 22 e guarda o cache do npm
+      - name: Configurar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      # 3. Instala as dependencias exatamente como estao no lock
+      - name: Instalar dependencias
+        run: npm ci
+
+      # 4. Garante que o banco ja aceita conexoes antes de usa-lo
+      - name: Esperar o MySQL aceitar conexoes
+        run: |
+          # Tenta por ate 60 segundos, uma vez por segundo
+          for i in $(seq 1 60); do
+            # Se o ping responder, o banco esta pronto
+            if mysqladmin ping -h 127.0.0.1 -P 3306 -uroot -proot --silent; then
+              echo "MySQL pronto"
+              exit 0
+            fi
+            sleep 1
+          done
+          # Passou do tempo limite: falha o job
+          echo "MySQL nao respondeu a tempo"
+          exit 1
+
+      # 5. Cria a tabela de tarefas usando o script do projeto
+      - name: Aplicar db/init.sql
+        run: mysql -h 127.0.0.1 -P 3306 -uroot -proot < ../db/init.sql
+
+      # 6. Roda os 7 testes unitarios (nao precisam de banco)
+      - name: Rodar testes unitarios
+        run: npm run test:unit
+
+      # 7. Sobe a API em segundo plano apontando para o banco de teste
+      - name: Iniciar a API
+        run: |
+          # Inicia o servidor e salva os logs em arquivo
+          nohup npm start > api.log 2>&1 &
+          # Espera o /db-health confirmar a conexao com o banco
+          for i in $(seq 1 30); do
+            if curl -s http://localhost:3000/db-health | grep -q '"connected"'; then
+              echo "API conectada ao banco"
+              exit 0
+            fi
+            sleep 1
+          done
+          # Se nao conectou, mostra o log para ajudar a investigar
+          echo "A API nao ficou pronta a tempo"
+          cat api.log
+          exit 1
+
+      # 8. Roda os 3 testes de integracao contra a API rodando
+      - name: Rodar testes de integracao
+        run: npm run test:integration
+
+      # 9. Instala o Chromium e as bibliotecas de sistema que ele precisa
+      - name: Instalar o Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+
+      # 10. Roda os 2 testes E2E pelo navegador
+      - name: Rodar testes E2E
+        run: npm run test:e2e
+
+      # Se algo falhar, mostra o log da API para facilitar o diagnostico
+      - name: Mostrar log da API em caso de falha
+        if: failure()
+        run: cat api.log || true

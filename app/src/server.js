@@ -2,6 +2,8 @@ require("dotenv").config();
 
 const express = require("express");
 const { pool, checkDatabaseConnection } = require("./db");
+// Regras de validacao compartilhadas com os testes unitarios
+const { idValido, tituloValido } = require("./validacoes");
 
 const app = express();
 const port = Number(process.env.APP_PORT || 3000);
@@ -31,14 +33,6 @@ app.get("/db-health", async (req, res) => {
     });
   }
 });
-
-function idValido(valor) {
-  return /^\d+$/.test(valor);
-}
-
-function tituloValido(titulo) {
-  return typeof titulo === "string" && titulo.trim() !== "";
-}
 
 app.get("/tasks", async (req, res) => {
   try {
