@@ -1,35 +1,49 @@
+# Deployment do front-end (Nginx com a tela) no Minikube
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  # Nome do Deployment
   name: frontend
 spec:
+  # Tres copias do front-end para dividir a carga
   replicas: 3
+  # Pods que este Deployment controla (pelo rotulo app=frontend)
   selector:
     matchLabels:
       app: frontend
+  # Modelo usado para criar cada pod
   template:
     metadata:
+      # Rotulo que liga o pod ao Deployment e ao Service
       labels:
         app: frontend
     spec:
       containers:
         - name: frontend
+          # Imagem construida localmente dentro do Minikube
           image: task-manager-frontend:local
+          # Nunca baixa de um registry, usa so a imagem local
           imagePullPolicy: Never
+          # Porta em que o Nginx escuta
           ports:
             - containerPort: 80
+          # O pod so recebe trafego quando a pagina estiver sendo servida
           readinessProbe:
             httpGet:
               path: /index.html
               port: 80
 ---
+# Service que distribui as requisicoes entre as 3 replicas
 apiVersion: v1
 kind: Service
 metadata:
+  # Nome usado pelo Ingress
   name: frontend
 spec:
+  # Encaminha para os pods com o rotulo app=frontend
   selector:
     app: frontend
   ports:
+    # Porta do Service -> porta do container
     - port: 80
       targetPort: 80

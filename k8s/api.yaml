@@ -1,48 +1,68 @@
+# Deployment da API do Task Manager no Minikube
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  # Nome do Deployment
   name: api
 spec:
+  # Apenas uma copia da API rodando
   replicas: 1
+  # Pods que este Deployment controla (pelo rotulo app=api)
   selector:
     matchLabels:
       app: api
+  # Modelo usado para criar cada pod
   template:
     metadata:
+      # Rotulo que liga o pod ao Deployment e ao Service
       labels:
         app: api
     spec:
       containers:
         - name: api
+          # Imagem construida localmente dentro do Minikube
           image: task-manager-api:local
+          # Nunca baixa de um registry, usa so a imagem local
           imagePullPolicy: Never
+          # Porta em que a API escuta dentro do container
           ports:
             - containerPort: 3000
+          # Variaveis de ambiente lidas pelo src/db.js
           env:
+            # Nome do Service do MySQL (resolvido pelo DNS do cluster)
             - name: DB_HOST
               value: mysql
+            # Banco usado pela aplicacao
             - name: DB_NAME
               value: task_manager
+            # Usuario de acesso ao banco
             - name: DB_USER
               value: task_user
+            # Senha lida do Secret mysql-auth, sem ficar escrita aqui
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: mysql-auth
                   key: MYSQL_PASSWORD
+          # O pod so recebe trafego quando a API conseguir falar com o banco
           readinessProbe:
             httpGet:
               path: /db-health
               port: 3000
+            # Tempo maximo de espera pela resposta da verificacao
             timeoutSeconds: 5
 ---
+# Service que da um endereco fixo para a API dentro do cluster
 apiVersion: v1
 kind: Service
 metadata:
+  # Nome usado pelo Ingress para encaminhar as requisicoes
   name: api
 spec:
+  # Encaminha para os pods com o rotulo app=api
   selector:
     app: api
   ports:
+    # Porta do Service -> porta do container
     - port: 3000
       targetPort: 3000

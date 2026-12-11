@@ -1,25 +1,32 @@
+/* Estilos da tela do Task Manager */
+
+/* Cores e fonte padrao de toda a pagina */
 :root {
   color: #1f2933;
   background: #eef2f6;
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Faz padding e borda contarem dentro da largura dos elementos */
 * {
   box-sizing: border-box;
 }
 
+/* Remove a margem padrao e ocupa pelo menos a altura da tela */
 body {
   margin: 0;
   min-height: 100vh;
   background: #eef2f6;
 }
 
+/* Container central com largura maxima de 900px */
 .page {
   width: min(900px, calc(100% - 32px));
   margin: 0 auto;
   padding: 32px 0;
 }
 
+/* Painel branco com borda arredondada e sombra leve */
 .task-panel {
   background: #ffffff;
   border: 1px solid #d8dee7;
@@ -28,6 +35,7 @@ body {
   box-shadow: 0 8px 22px rgba(31, 41, 51, 0.08);
 }
 
+/* Linhas que deixam o conteudo de um lado e as acoes do outro */
 .header,
 .tasks-header,
 .task-item {
@@ -37,31 +45,37 @@ body {
   gap: 16px;
 }
 
+/* Espaco entre o cabecalho e o formulario */
 .header {
   margin-bottom: 24px;
 }
 
+/* Remove as margens padrao dos titulos e paragrafos */
 h1,
 h2,
 p {
   margin: 0;
 }
 
+/* Titulo principal */
 h1 {
   font-size: 28px;
   font-weight: 700;
 }
 
+/* Titulo da secao de tarefas */
 h2 {
   font-size: 20px;
 }
 
+/* Textos secundarios em cinza */
 .header p,
 .empty-message,
 .task-description {
   color: #607083;
 }
 
+/* Etiqueta de status em formato de "pilula" verde */
 .status {
   min-width: 120px;
   border-radius: 999px;
@@ -72,21 +86,25 @@ h2 {
   text-align: center;
 }
 
+/* Etiqueta de status vermelha quando houver erro */
 .status.error {
   background: #fff1f0;
   color: #b42318;
 }
 
+/* Formulario em coluna, com espaco entre os campos */
 .task-form {
   display: grid;
   gap: 10px;
   margin-bottom: 28px;
 }
 
+/* Rotulos dos campos em negrito */
 label {
   font-weight: 700;
 }
 
+/* Campos de texto ocupando toda a largura */
 input,
 textarea {
   width: 100%;
@@ -97,10 +115,12 @@ textarea {
   font: inherit;
 }
 
+/* A descricao so pode ser redimensionada na vertical */
 textarea {
   resize: vertical;
 }
 
+/* Botao padrao (azul) */
 button {
   border: 0;
   border-radius: 6px;
@@ -112,19 +132,23 @@ button {
   cursor: pointer;
 }
 
+/* Azul mais escuro ao passar o mouse */
 button:hover {
   background: #1d4ed8;
 }
 
+/* Botao secundario (cinza), usado em Atualizar e Concluir/Reabrir */
 .secondary-button {
   background: #e8edf4;
   color: #1f2933;
 }
 
+/* Cinza mais escuro ao passar o mouse */
 .secondary-button:hover {
   background: #d8dee7;
 }
 
+/* Lista de tarefas sem marcadores, com espaco entre os itens */
 .task-list {
   display: grid;
   gap: 12px;
@@ -133,6 +157,7 @@ button:hover {
   list-style: none;
 }
 
+/* Cartao de cada tarefa */
 .task-item {
   border: 1px solid #d8dee7;
   border-radius: 8px;
@@ -140,57 +165,70 @@ button:hover {
   background: #fbfcfe;
 }
 
+/* Tarefa concluida: titulo cinza e riscado */
 .task-item.done .task-title {
   color: #607083;
   text-decoration: line-through;
 }
 
+/* Permite que o texto encolha sem empurrar os botoes */
 .task-content {
   min-width: 0;
 }
 
+/* Titulo da tarefa em negrito, quebrando palavras longas */
 .task-title {
   margin-bottom: 4px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
+/* Descricao tambem quebra palavras longas */
 .task-description {
   overflow-wrap: anywhere;
 }
 
+/* Botoes da tarefa lado a lado, sem encolher */
 .task-actions {
   display: flex;
   flex-shrink: 0;
   gap: 8px;
 }
 
+/* Botao de excluir em vermelho */
 .danger-button {
   background: #dc2626;
 }
 
+/* Vermelho mais escuro ao passar o mouse */
 .danger-button:hover {
   background: #b91c1c;
 }
 
+/* Espaco acima da mensagem de lista vazia */
 .empty-message {
   margin-top: 16px;
 }
 
+/* Esconde a mensagem quando ha tarefas */
 .empty-message.hidden {
   display: none;
 }
 
+/* Ajustes para telas pequenas (celular) */
 @media (max-width: 640px) {
+  /* Margens laterais menores */
   .page {
     width: min(100% - 20px, 900px);
     padding: 16px 0;
   }
 
+  /* Menos espaco interno no painel */
   .task-panel {
     padding: 16px;
   }
 
+  /* Empilha o conteudo em coluna em vez de lado a lado */
   .header,
   .tasks-header,
   .task-item {
@@ -198,15 +236,18 @@ button:hover {
     flex-direction: column;
   }
 
+  /* Status e botoes ocupam a largura toda */
   .status,
   button {
     width: 100%;
   }
 
+  /* Area dos botoes da tarefa tambem ocupa a largura toda */
   .task-actions {
     width: 100%;
   }
 
+  /* Divide o espaco igualmente entre os botoes da tarefa */
   .task-actions button {
     flex: 1;
   }

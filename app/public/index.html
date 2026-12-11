@@ -1,43 +1,61 @@
 <!doctype html>
+<!-- Pagina unica do Task Manager -->
 <html lang="pt-BR">
   <head>
+    <!-- Codificacao de caracteres para acentos funcionarem -->
     <meta charset="utf-8">
+    <!-- Faz a pagina se ajustar a largura de telas de celular -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Titulo exibido na aba do navegador -->
     <title>Task Manager</title>
+    <!-- Folha de estilos da pagina -->
     <link rel="stylesheet" href="/styles.css">
   </head>
   <body>
+    <!-- Conteudo principal, centralizado na pagina -->
     <main class="page">
+      <!-- Painel branco que contem todo o aplicativo -->
       <section class="task-panel">
+        <!-- Cabecalho com o nome do sistema e o status da conexao -->
         <header class="header">
           <div>
             <h1>Task Manager</h1>
             <p>Gerenciamento simples de tarefas</p>
           </div>
+          <!-- Etiqueta atualizada pelo app.js (Online, Erro...) -->
           <span id="status" class="status">Conectando...</span>
         </header>
 
+        <!-- Formulario para cadastrar uma nova tarefa -->
         <form id="task-form" class="task-form">
+          <!-- Campo obrigatorio do titulo -->
           <label for="title">Titulo</label>
           <input id="title" name="title" type="text" maxlength="255" required>
 
+          <!-- Campo opcional da descricao -->
           <label for="description">Descricao</label>
           <textarea id="description" name="description" rows="3"></textarea>
 
+          <!-- Envia o formulario -->
           <button type="submit">Adicionar tarefa</button>
         </form>
 
+        <!-- Area da lista de tarefas -->
         <section class="tasks-area" aria-labelledby="tasks-title">
+          <!-- Titulo da lista e botao para recarregar -->
           <div class="tasks-header">
             <h2 id="tasks-title">Tarefas</h2>
             <button id="reload-button" class="secondary-button" type="button">Atualizar</button>
           </div>
+          <!-- Lista preenchida pelo app.js com as tarefas da API -->
           <ul id="task-list" class="task-list"></ul>
+          <!-- Mensagem exibida quando nao existe nenhuma tarefa -->
           <p id="empty-message" class="empty-message">Nenhuma tarefa cadastrada.</p>
         </section>
       </section>
     </main>
 
+    <!-- Script que faz a tela funcionar (carregado no fim do body) -->
     <script src="/app.js"></script>
   </body>
 </html>

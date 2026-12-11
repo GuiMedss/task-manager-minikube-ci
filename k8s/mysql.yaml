@@ -1,71 +1,96 @@
+# Volume persistente para os dados do MySQL nao sumirem ao recriar o pod
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
+  # Nome do pedido de volume, usado no Deployment abaixo
   name: mysql-data
 spec:
+  # Pode ser montado com leitura e escrita por um no de cada vez
   accessModes:
     - ReadWriteOnce
+  # Tamanho do volume
   resources:
     requests:
       storage: 1Gi
 ---
+# Deployment do banco MySQL
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  # Nome do Deployment
   name: mysql
 spec:
+  # Um unico banco
   replicas: 1
+  # Derruba o pod antigo antes de subir o novo, para nao usarem o volume ao mesmo tempo
   strategy:
     type: Recreate
+  # Pods que este Deployment controla (pelo rotulo app=mysql)
   selector:
     matchLabels:
       app: mysql
+  # Modelo usado para criar o pod
   template:
     metadata:
+      # Rotulo que liga o pod ao Deployment e ao Service
       labels:
         app: mysql
     spec:
       containers:
         - name: mysql
+          # Imagem oficial do MySQL 8.4
           image: mysql:8.4
+          # Banco e usuario criados na primeira inicializacao
           env:
             - name: MYSQL_DATABASE
               value: task_manager
             - name: MYSQL_USER
               value: task_user
+          # Senhas vem do Secret mysql-auth
           envFrom:
             - secretRef:
                 name: mysql-auth
+          # Porta padrao do MySQL
           ports:
             - containerPort: 3306
+          # So fica pronto quando o banco responder e a tabela tasks existir
           readinessProbe:
             exec:
               command:
                 - sh
                 - -c
                 - MYSQL_PWD="$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$MYSQL_USER" "$MYSQL_DATABASE" -e 'SELECT 1 FROM tasks LIMIT 0'
+            # Tempo maximo de espera pela verificacao
             timeoutSeconds: 5
           volumeMounts:
+            # Pasta onde o MySQL guarda os dados, apontada para o volume persistente
             - name: data
               mountPath: /var/lib/mysql
+            # Scripts executados na primeira inicializacao (db/init.sql via ConfigMap)
             - name: init
               mountPath: /docker-entrypoint-initdb.d
               readOnly: true
       volumes:
+        # Volume ligado ao PersistentVolumeClaim criado acima
         - name: data
           persistentVolumeClaim:
             claimName: mysql-data
+        # Volume com o conteudo do ConfigMap mysql-init
         - name: init
           configMap:
             name: mysql-init
 ---
+# Service que da o endereco "mysql" para a API se conectar
 apiVersion: v1
 kind: Service
 metadata:
+  # Este nome e o valor de DB_HOST na API
   name: mysql
 spec:
+  # Encaminha para o pod com o rotulo app=mysql
   selector:
     app: mysql
   ports:
+    # Porta do Service -> porta do container
     - port: 3306
       targetPort: 3306

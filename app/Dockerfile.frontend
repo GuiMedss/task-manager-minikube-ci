@@ -1,3 +1,6 @@
+# Imagem do front-end do Task Manager
+# Usa o Nginx para servir os arquivos estaticos da tela
 FROM nginx:stable-alpine
 
+# Copia HTML, CSS e JS para a pasta que o Nginx publica
 COPY public/ /usr/share/nginx/html/
