@@ -1,6 +1,7 @@
-# Task Manager
+# Projeto 3 — Task Manager
 
-Projeto de gerenciamento de tarefas para a disciplina de Computação em Nuvem.
+O Task Manager roda no Minikube com três pods de front-end, uma API e um banco MySQL.
+O GitHub Actions executa os testes a cada push na `main` e em pull requests destinados a ela.
 
 ## Projeto 3 — imagens do front-end e da API
 
@@ -58,7 +59,7 @@ O Kubernetes considera o banco pronto quando o usuário da aplicação consegue 
 
 Com o cluster iniciado, execute estes comandos uma vez no PowerShell, na raiz do
 projeto. O Secret guarda as senhas geradas localmente, e o ConfigMap disponibiliza
-o arquivo SQL do Projeto 1 para o pod.
+o arquivo `db/init.sql` para o pod.
 
 ```powershell
 minikube kubectl -- create secret generic mysql-auth --from-literal="MYSQL_PASSWORD=$([guid]::NewGuid().ToString('N'))" --from-literal="MYSQL_ROOT_PASSWORD=$([guid]::NewGuid().ToString('N'))"
@@ -129,48 +130,6 @@ Para demonstrar, espere o indicador **Online**, adicione uma tarefa e recarregue
 a página. A tarefa deve continuar na lista. Clique em **Concluir** para mostrar
 uma atualização pelo mesmo endereço.
 
-## Projeto 1 — ambiente original com Vagrant
-
-A aplicacao usa tres maquinas virtuais com Vagrant:
-
-- `proxy`: entrada do sistema, usando NGINX como proxy reverso.
-- `app`: servidor da aplicacao, usando Node.js e Express.
-- `db`: banco de dados, usando MySQL.
-
-## Como executar
-
-Na pasta do projeto, rode:
-
-```bash
-vagrant up
-```
-
-Depois acesse no navegador:
-
-```text
-http://192.168.56.10
-```
-
-## Enderecos
-
-| Maquina | IP | Funcao |
-| --- | --- | --- |
-| proxy | 192.168.56.10 | acesso pelo navegador |
-| proxy | 192.168.57.10 | comunicacao com a rede interna |
-| app | 192.168.57.11 | servidor Node.js |
-| db | 192.168.57.12 | servidor MySQL |
-
-## Fluxo
-
-```text
-Navegador
-  -> proxy / NGINX
-  -> app / Node.js
-  -> db / MySQL
-```
-
-O usuario acessa apenas a VM `proxy`. O NGINX repassa as requisicoes para a VM `app`, e a aplicacao acessa o banco pela rede interna.
-
 ## Rotas principais
 
 ```text
@@ -182,46 +141,8 @@ PUT    /tasks/:id
 DELETE /tasks/:id
 ```
 
-## Testes rapidos
+## Testes
 
-Verificar se as VMs estao rodando:
-
-```bash
-vagrant status
-```
-
-Testar a API pelo proxy:
-
-```bash
-curl http://192.168.56.10/health
-curl http://192.168.56.10/tasks
-```
-
-## Estrutura
-
-```text
-.
-|-- Vagrantfile
-|-- app/
-|   |-- public/
-|   |-- src/
-|   |-- .env.example
-|   |-- package.json
-|   `-- package-lock.json
-|-- db/
-|   `-- init.sql
-|-- infra/
-|   `-- nginx/
-|       `-- task-manager.conf
-`-- scripts/
-    `-- provision/
-        |-- app.sh
-        |-- db.sh
-        `-- proxy.sh
-```
-
-## Divisao geral
-
-- Configuracao do ambiente, Vagrant, NGINX e ajustes finais.
-- Rotas do backend e estrutura do banco.
-- Interface simples para usar o gerenciador de tarefas.
+O workflow `.github/workflows/testes.yml` prepara um MySQL de teste e executa
+7 testes unitários, 3 de integração com a API e 2 de ponta a ponta no Chromium.
+Para rodar apenas os unitários localmente, execute `npm run test:unit` na pasta `app`.

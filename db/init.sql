@@ -1,5 +1,5 @@
 -- Script de criacao do banco do Task Manager.
--- E usado na VM do banco, no Minikube (via ConfigMap) e no GitHub Actions.
+-- E usado no Minikube (via ConfigMap) e no GitHub Actions.
 
 -- Cria o banco somente se ele ainda nao existir
 CREATE DATABASE IF NOT EXISTS task_manager;

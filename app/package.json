@@ -2,7 +2,7 @@
   "name": "task-manager-base",
   "version": "0.1.0",
   "private": true,
-  "description": "Base inicial de dependencias para o Projeto 1.",
+  "description": "API do Task Manager para o Projeto 3 de Computação em Nuvem.",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

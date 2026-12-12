@@ -6,8 +6,8 @@ const mysql = require("mysql2/promise");
 // em vez de abrir uma nova a cada consulta.
 // Cada valor vem do ambiente (.env, Kubernetes ou CI) e tem um padrao.
 const pool = mysql.createPool({
-  // Endereco do servidor MySQL (padrao: IP da VM do banco no Vagrant)
-  host: process.env.DB_HOST || "192.168.57.12",
+  // Nome do Service do MySQL no Minikube, configuravel via DB_HOST
+  host: process.env.DB_HOST || "mysql",
   // Porta do MySQL
   port: Number(process.env.DB_PORT || 3306),
   // Usuario de acesso ao banco
