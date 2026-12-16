@@ -10,7 +10,7 @@ Na raiz do repositório, com o Docker instalado, construa as duas imagens:
 ```sh
 docker build -f app/Dockerfile.frontend -t task-manager-frontend:local ./app
 docker build -f app/Dockerfile.api -t task-manager-api:local ./app
-```
+``` DAEDAEDSDE 
 
 O front-end usa NGINX para servir o HTML, o CSS e o JavaScript de `app/public` na porta 80.
 A API executa o Express na porta 3000. A rota `/health` permite verificar a API sozinha.
